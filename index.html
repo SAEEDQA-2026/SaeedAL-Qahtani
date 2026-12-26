@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة استحقاق فئات علاوة (فني دوريات)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #143d2b;
+            --primary-light: #1b4d3e;
+            --primary-soft: #e8f1ed;
+            --primary-border: #c5d9cf;
+            --gold: #c59b27;
+            --gold-bright: #d4af37;
+            --gold-soft: #fbf6e6;
+            --gold-border: #e7d494;
+            --bg: #f4f6f5;
+            --surface: #ffffff;
+            --text: #1c2420;
+            --text-muted: #5a6862;
+            --border: #dce3df;
+            --success: #166534;
+            --success-bg: #dcfce7;
+            --danger: #991b1b;
+            --danger-bg: #fee2e2;
+            --warning: #92400e;
+            --warning-bg: #fef3c7;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 16px rgba(20, 61, 43, 0.06);
+            --shadow-lg: 0 10px 28px rgba(20, 61, 43, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            direction: rtl;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: #fff;
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow-lg);
+            border-bottom: 4px solid var(--gold);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-emblem {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.16);
+            border: 2px solid var(--gold-bright);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header-emblem svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--gold-bright);
+        }
+
+        .header-title h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: #fff;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: #d6e4dd;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #14221a;
+            border-color: var(--gold-bright);
+        }
+
+        .btn-gold:hover {
+            background: var(--gold-bright);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-outline-light {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger-ghost {
+            background: transparent;
+            color: var(--danger);
+            border-color: #f3c6c6;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger-ghost:hover {
+            background: var(--danger-bg);
+        }
+
+        /* Main Layout Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+            }
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #f9fbfa;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--gold-bright);
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Forms */
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .form-grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .field label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #314039;
+        }
+
+        .input, .select {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text);
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .input:focus, .select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(27, 77, 62, 0.12);
+        }
+
+        .input-center {
+            text-align: center;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            background: #edf1ef;
+            padding: 4px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            gap: 4px;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 7px 14px;
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(20, 61, 43, 0.2);
+        }
+
+        .mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .mode-bar-label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sub-panel {
+            background: #f8faf9;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .sub-panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .date-box {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+        }
+
+        .date-box-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #374740;
+            margin-bottom: 8px;
+        }
+
+        .preview-banner {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .preview-banner.error {
+            background: var(--danger-bg);
+            border-color: #f3c6c6;
+            color: var(--danger);
+        }
+
+        /* Basic Stats Strip */
+        .stats-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 520px) {
+            .stats-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mini-stat {
+            background: #f8faf9;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .mini-stat.highlight {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+        }
+
+        .mini-stat .label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .mini-stat .value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .mini-stat .value small {
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .badge-gold {
+            background: var(--gold-soft);
+            color: #7c5b0b;
+            border: 1px solid var(--gold-border);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #314039;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .checkbox-row input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Add Course Box */
+        .add-course-form {
+            background: #f8faf9;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .course-top-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        @media (min-width: 720px) {
+            .course-top-row {
+                grid-template-columns: 1.5fr 1fr auto;
+            }
+        }
+
+        .dur-inline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .match-info {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            text-align: right;
+        }
+
+        thead th {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf1ef;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f9fbfa;
+        }
+
+        tbody tr.row-excluded {
+            background: #fff7f7;
+            color: #6b7280;
+        }
+
+        tbody tr.row-active-tier {
+            background: var(--gold-soft);
+            font-weight: 700;
+        }
+
+        tbody tr.row-active-tier td {
+            color: var(--primary);
+            border-top: 2px solid var(--gold);
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hijri-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Summary Sidebar */
+        .sticky-col {
+            position: sticky;
+            top: 16px;
+        }
+
+        .result-hero {
+            background: linear-gradient(145deg, var(--primary) 0%, #0f2f21 100%);
+            color: #fff;
+            border-radius: var(--radius);
+            padding: 22px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        .result-hero .eyebrow {
+            font-size: 0.82rem;
+            color: #cbdcd4;
+            font-weight: 600;
+        }
+
+        .result-tier-name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gold-bright);
+            margin: 6px 0;
+            line-height: 1.25;
+        }
+
+        .result-hero .sub {
+            font-size: 0.85rem;
+            color: #e2ece7;
+            margin-bottom: 16px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .kpi-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+
+        .kpi-box .k-label {
+            font-size: 0.74rem;
+            color: #c7dad0;
+        }
+
+        .kpi-box .k-val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .kpi-full {
+            grid-column: 1 / -1;
+            background: rgba(212, 175, 55, 0.14);
+            border-color: rgba(212, 175, 55, 0.45);
+        }
+
+        .kpi-full .k-val {
+            font-size: 1.6rem;
+            color: var(--gold-bright);
+        }
+
+        .progress-wrap {
+            background: rgba(255, 255, 255, 0.09);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            text-align: right;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #e6f0eb;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold) 0%, #f0d26b 100%);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-note {
+            font-size: 0.76rem;
+            color: #d6e4dd;
+            margin-top: 6px;
+        }
+
+        .alert-note {
+            background: var(--gold-soft);
+            border: 1px solid var(--gold-border);
+            border-right: 4px solid var(--gold);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 0.82rem;
+            color: #5c4308;
+            line-height: 1.6;
+        }
+
+        .alert-note strong {
+            color: #422f04;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gold);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Print Header & Report */
+        .print-only {
+            display: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                color: #000;
+                font-size: 11pt;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .app-header {
+                background: #fff !important;
+                color: #143d2b !important;
+                box-shadow: none !important;
+                border: 2px solid #143d2b;
+                padding: 14px 18px;
+                margin-bottom: 14px;
+            }
+
+            .header-title h1 {
+                color: #143d2b !important;
+            }
+
+            .header-title p {
+                color: #333 !important;
+            }
+
+            .header-emblem {
+                border-color: #143d2b;
+                background: #f4f6f5;
+            }
+
+            .header-emblem svg {
+                fill: #143d2b;
+            }
+
+            .main-grid {
+                display: block;
+            }
+
+            .card {
+                box-shadow: none !important;
+                border: 1px solid #bbb !important;
+                margin-bottom: 14px;
+                break-inside: avoid;
+            }
+
+            .card-header {
+                background: #f2f4f3 !important;
+            }
+
+            .sticky-col {
+                position: static;
+            }
+
+            .result-hero {
+                background: #f7f9f8 !important;
+                color: #143d2b !important;
+                border: 2px solid #143d2b !important;
+                box-shadow: none !important;
+                margin-bottom: 14px;
+            }
+
+            .result-hero .eyebrow,
+            .result-hero .sub,
+            .kpi-box .k-label,
+            .progress-meta,
+            .progress-note {
+                color: #333 !important;
+            }
+
+            .result-tier-name,
+            .kpi-box .k-val,
+            .kpi-full .k-val {
+                color: #143d2b !important;
+            }
+
+            .kpi-box {
+                background: #fff !important;
+                border: 1px solid #bbb !important;
+            }
+
+            .progress-wrap {
+                background: #fff !important;
+                border: 1px solid #bbb !important;
+            }
+
+            .progress-track {
+                background: #e5e7eb !important;
+            }
+
+            thead th {
+                background: #e8ecea !important;
+                color: #111 !important;
+                border: 1px solid #999;
+            }
+
+            tbody td {
+                border: 1px solid #ccc;
+            }
+
+            .print-emp-summary {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                border: 1px solid #bbb;
+                border-radius: 8px;
+                padding: 10px 14px;
+                margin-bottom: 14px;
+                background: #fafafa;
+                font-size: 0.88rem;
+            }
+
+            .print-footer {
+                margin-top: 24px;
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+                text-align: center;
+                font-size: 0.9rem;
+                font-weight: 700;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="header-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 4.08-2.55 7.93-6 8.91-3.45-.98-6-4.83-6-8.91V6.43l6-2.25zm-1.1 10.32l-2.6-2.6 1.41-1.41 1.19 1.19 3.59-3.59 1.41 1.41-5 5z"/>
+                </svg>
+            </div>
+            <div class="header-title">
+                <h1>حاسبة استحقاق فئات علاوة (فني دوريات)</h1>
+                <p>وفق تعميم قائد القوات الخاصة رقم (250) وتاريخ 1442/1/7هـ ولائحة خدمة الأفراد</p>
+            </div>
+        </div>
+        <div class="header-actions no-print">
+            <button type="button" class="btn btn-gold" onclick="window.print()">طباعة التقرير / PDF</button>
+            <button type="button" class="btn btn-outline-light" onclick="resetAllData()">مسح البيانات</button>
+        </div>
+    </header>
+
+    <!-- Print Employee Summary -->
+    <div id="print-emp-summary" class="print-only print-emp-summary">
+        <div><strong>الاسم:</strong> <span id="p-name">—</span></div>
+        <div><strong>الرتبة:</strong> <span id="p-rank">—</span></div>
+        <div><strong>الرقم العسكري:</strong> <span id="p-id">—</span></div>
+        <div><strong>الوحدة/القطاع:</strong> <span id="p-unit">—</span></div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Right Column (Inputs & Tables) -->
+        <div class="stack">
+            <!-- 1. Basic Course -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><span class="step-badge">1</span> دورة الفرد الأساسي (تعميم 250)</h2>
+                    <span class="badge badge-gold">يُحتسب الفائض فقط كتخصص</span>
+                </div>
+                <div class="card-body">
+                    <div class="no-print">
+                        <div class="sub-panel" style="margin-bottom: 12px;">
+                            <div class="field">
+                                <label for="basic-course-select">اختر تاريخ دورة الفرد الأساسي (من السجل المعتمد):</label>
+                                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                    <select id="basic-course-select" class="select" style="flex:1; min-width:240px;" onchange="onBasicPresetChange()">
+                                        <option value="">-- اختر تاريخ بداية ونهاية الدورة --</option>
+                                    </select>
+                                    <button type="button" class="btn btn-primary" id="btn-toggle-custom-basic" onclick="toggleCustomBasicPanel()">+ إضافة دورة غير موجودة</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- نموذج إضافة دورة فرد أساسي جديدة (غير موجودة بالقائمة) -->
+                        <div id="custom-basic-panel" class="sub-panel hidden" style="background:#fff; border-color:var(--primary-border); margin-bottom:12px;">
+                            <div class="sub-panel-header">
+                                <span>إضافة دورة فرد أساسي جديدة إلى السجل</span>
+                            </div>
+                            <div class="form-grid-2" style="margin-bottom:12px;">
+                                <div class="field">
+                                    <label for="cb-start">تاريخ بداية الدورة (هجري)</label>
+                                    <input type="text" id="cb-start" class="input" placeholder="مثال: 1442/01/01">
+                                </div>
+                                <div class="field">
+                                    <label for="cb-end">تاريخ نهاية الدورة (هجري)</label>
+                                    <input type="text" id="cb-end" class="input" placeholder="مثال: 1442/10/01">
+                                </div>
+                                <div class="field">
+                                    <label for="cb-total">إجمالي مدة الدورة (بالأيام)</label>
+                                    <input type="number" id="cb-total" class="input" min="1" placeholder="مثال: 270" oninput="updateCustomBasicPreview()">
+                                </div>
+                                <div class="field">
+                                    <label for="cb-deduct">المدة المخصومة بالأيام (الفرد الأساسي / حج وعمرة)</label>
+                                    <input type="number" id="cb-deduct" class="input" min="0" value="120" oninput="updateCustomBasicPreview()">
+                                </div>
+                            </div>
+                            <div id="cb-preview" class="preview-banner" style="margin-top:0; margin-bottom:12px;">
+                                <span>الصافي المحتسب كتخصص (الإجمالي - المخصوم):</span>
+                                <span class="badge badge-gold" id="cb-net-val">0 يوم</span>
+                            </div>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                <button type="button" class="btn btn-primary" onclick="saveCustomBasicCourse()">حفظ وإضافة للقائمة</button>
+                                <button type="button" class="btn btn-danger-ghost" style="padding:10px 18px; font-size:0.9rem;" onclick="toggleCustomBasicPanel(false)">إلغاء</button>
+                            </div>
+                        </div>
+
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="include-surplus" checked onchange="onBasicChange()">
+                            <span>إضافة صافي فائض دورة الفرد الأساسي إلى إجمالي الأيام المعتمدة</span>
+                        </label>
+                    </div>
+
+                    <div class="stats-3">
+                        <div class="mini-stat">
+                            <div class="label">إجمالي مدة الدورة</div>
+                            <div class="value" id="stat-basic-total">0 <small>يوم</small></div>
+                        </div>
+                        <div class="mini-stat">
+                            <div class="label">المدة المخصومة (الأساسي)</div>
+                            <div class="value" id="stat-basic-deduct">0 <small>يوم</small></div>
+                        </div>
+                        <div class="mini-stat highlight">
+                            <div class="label">الصافي المحتسب كتخصص</div>
+                            <div class="value" id="stat-basic-surplus">0 <small>يوم</small></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Specialized Courses -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><span class="step-badge">2</span> الدورات التخصصية والأخرى</h2>
+                    <span class="badge badge-success" id="courses-count-badge">0 دورات</span>
+                </div>
+                <div class="card-body">
+                    <div class="add-course-form no-print">
+                        <div class="mode-bar">
+                            <span class="mode-bar-label">طريقة إدخال مدة الدورة:</span>
+                            <div class="tabs">
+                                <button type="button" class="tab-btn active" id="course-tab-duration" onclick="setCourseMode('duration')">إدخال مباشر</button>
+                                <button type="button" class="tab-btn" id="course-tab-hijri" onclick="setCourseMode('hijri')">تاريخ البداية والنهاية (هجري)</button>
+                            </div>
+                        </div>
+
+                        <div class="course-top-row">
+                            <div class="field">
+                                <label for="course-name">مسمى الدورة (ابحث أو اختر من القائمة المعتمدة)</label>
+                                <input type="text" id="course-name" class="input" list="compatible-courses-list" placeholder="مثال: دوريات أمن الطرق التأهيلية" oninput="onCourseNameInput()">
+                                <datalist id="compatible-courses-list"></datalist>
+                                <div id="course-match-info" class="match-info hidden"></div>
+                            </div>
+
+                            <div class="field">
+                                <label for="course-dur-val">المدة</label>
+                                <div class="dur-inline">
+                                    <input type="number" id="course-dur-val" class="input" min="0" step="0.5" placeholder="مثال: 30">
+                                    <select id="course-dur-unit" class="select">
+                                        <option value="days">يوم</option>
+                                        <option value="weeks">أسبوع</option>
+                                        <option value="months">شهر</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label>&nbsp;</label>
+                                <button type="button" class="btn btn-primary" onclick="addCourse()">+ إضافة</button>
+                            </div>
+                        </div>
+
+                        <!-- Course Hijri Panel -->
+                        <div id="course-hijri-panel" class="sub-panel hidden" style="margin-top:14px; margin-bottom:0; background:#fff;">
+                            <div class="sub-panel-header">
+                                <span>تاريخ بداية ونهاية الدورة بالهجري (شامل يوم البداية والنهاية)</span>
+                                <select id="course-hijri-method" class="select" style="width:auto; padding:5px 10px; font-size:0.8rem;" onchange="onCourseHijriChange()">
+                                    <option value="30day">الشهر الهجري = 30 يوماً</option>
+                                    <option value="exact">تحويل فلكي دقيق (هجري/ميلادي)</option>
+                                </select>
+                            </div>
+                            <div class="form-grid-2">
+                                <div class="date-box">
+                                    <div class="date-box-title">بداية الدورة (هجري)</div>
+                                    <div class="form-grid-3">
+                                        <input type="number" id="c-sd" class="input input-center" min="1" max="30" placeholder="اليوم" oninput="onCourseHijriChange()">
+                                        <select id="c-sm" class="select hijri-month-select" onchange="onCourseHijriChange()"></select>
+                                        <input type="number" id="c-sy" class="input input-center" min="1380" max="1465" placeholder="السنة" oninput="onCourseHijriChange()">
+                                    </div>
+                                </div>
+                                <div class="date-box">
+                                    <div class="date-box-title">نهاية الدورة (هجري)</div>
+                                    <div class="form-grid-3">
+                                        <input type="number" id="c-ed" class="input input-center" min="1" max="30" placeholder="اليوم" oninput="onCourseHijriChange()">
+                                        <select id="c-em" class="select hijri-month-select" onchange="onCourseHijriChange()"></select>
+                                        <input type="number" id="c-ey" class="input input-center" min="1380" max="1465" placeholder="السنة" oninput="onCourseHijriChange()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="course-hijri-preview" class="preview-banner">
+                                أدخل تاريخي البداية والنهاية ليتم حساب عدد الأيام وتعبئتها تلقائياً
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:42px;">#</th>
+                                    <th>مسمى الدورة</th>
+                                    <th>الفترة / التاريخ الهجري</th>
+                                    <th style="text-align:center;">عدد الأيام</th>
+                                    <th style="text-align:center;">حالة التجانس</th>
+                                    <th class="no-print" style="text-align:center;">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courses-tbody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">لم تتم إضافة أي دورات تخصصية بعد.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Left Column (Results & Reference Table) -->
+        <aside class="stack sticky-col">
+            <div class="result-hero">
+                <div class="eyebrow">الفئة المستحقة حالياً</div>
+                <div class="result-tier-name" id="res-tier-name">لم يبلغ الحد الأدنى</div>
+                <div class="sub" id="res-tier-sub">الحد الأدنى للفئة الرابعة هو 60 يوماً</div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-box">
+                        <div class="k-label">فائض الفرد الأساسي</div>
+                        <div class="k-val"><span id="res-basic-surplus">0</span> <small style="font-size:0.75rem;">يوم</small></div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="k-label">الدورات المتجانسة</div>
+                        <div class="k-val"><span id="res-courses-days">0</span> <small style="font-size:0.75rem;">يوم</small></div>
+                    </div>
+                    <div class="kpi-box kpi-full">
+                        <div class="k-label">إجمالي الأيام المعتمدة للاستحقاق</div>
+                        <div class="k-val"><span id="res-total-days">0</span> <small style="font-size:0.9rem;">يوماً</small></div>
+                        <div style="font-size:0.78rem; color:#e5ece8; margin-top:2px;" id="res-equivalent">0 شهر تقريباً • 0 أسبوع</div>
+                    </div>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-meta">
+                        <span>مؤشر التقدم للفئة التالية</span>
+                        <span id="res-progress-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="res-progress-fill"></div>
+                    </div>
+                    <div class="progress-note" id="res-progress-note">متبقي 60 يوماً لبلوغ الفئة الرابعة (4).</div>
+                </div>
+            </div>
+
+            <!-- Reference Table -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">الجدول المرجعي لعلاوة (فني دوريات)</h2>
+                </div>
+                <div class="card-body" style="padding:14px;">
+                    <div class="table-wrap" style="margin-bottom:12px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الفئة</th>
+                                    <th>من</th>
+                                    <th>إلى</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ref-table-body">
+                                <tr data-tier="4">
+                                    <td>الفئة الرابعة (4)</td>
+                                    <td>60 يوم</td>
+                                    <td>180 يوم</td>
+                                </tr>
+                                <tr data-tier="5">
+                                    <td>الفئة الخامسة (5)</td>
+                                    <td>181 يوم</td>
+                                    <td>359 يوم</td>
+                                </tr>
+                                <tr data-tier="6">
+                                    <td>الفئة السادسة (6)</td>
+                                    <td>360 يوم</td>
+                                    <td>360 يوم</td>
+                                </tr>
+                                <tr data-tier="7">
+                                    <td>الفئة السابعة (7)</td>
+                                    <td>361 يوم</td>
+                                    <td>540 يوم</td>
+                                </tr>
+                                <tr>
+                                    <td>الثامنة / التاسعة / العاشرة</td>
+                                    <td colspan="2">وفق شروط الترفيع (الأحكام العامة)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert-note">
+                        <strong>تنبيه الفئات (8 - 9 - 10):</strong><br>
+                        لا تُمنح هذه الفئات بعدد الأيام مباشرةً، بل تُحدد بالترفيع وفقاً للفقرة <strong>(7) من البند العشرين</strong> في الأحكام العامة:
+                        <br>أ. مضي مدة <strong>سنتين على الأقل</strong> في الفئة الممنوحة له.
+                        <br>ب. اجتياز <strong>الاختبار الفني</strong> في تخصصه الذي يُعدّ ويُنفّذ من الجهة المختصة.
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Print Signatures -->
+    <div class="print-only print-footer">
+        <div>إعداد وتدقيق المختص<br><br>______________________</div>
+        <div>اعتماد مدير الإدارة / الوحدة<br><br>______________________</div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const STORAGE_KEY = 'patrol_tech_allowance_v3';
+    const CUSTOM_BASIC_KEY = 'patrol_tech_custom_basic_courses_v1';
+    const BASIC_COURSE_PRESETS = [
+        { "start": "1409/02/15", "end": "1409/11/15", "total": 270, "deduct": 140, "net": 130 },
+        { "start": "1410/08/15", "end": "1411/05/30", "total": 285, "deduct": 140, "net": 145 },
+        { "start": "1411/01/27", "end": "1411/08/15", "total": 198, "deduct": 140, "net": 58 },
+        { "start": "1412/11/14", "end": "1413/08/14", "total": 270, "deduct": 140, "net": 130 },
+        { "start": "1414/04/09", "end": "1415/01/08", "total": 269, "deduct": 140, "net": 129 },
+        { "start": "1415/04/05", "end": "1416/01/05", "total": 270, "deduct": 140, "net": 130 },
+        { "start": "1416/04/21", "end": "1417/01/22", "total": 271, "deduct": 150, "net": 121 },
+        { "start": "1420/01/04", "end": "1420/11/05", "total": 301, "deduct": 120, "net": 181 },
+        { "start": "1420/04/01", "end": "1421/01/30", "total": 299, "deduct": 150, "net": 149 },
+        { "start": "1422/01/09", "end": "1423/05/09", "total": 480, "deduct": 150, "net": 330 },
+        { "start": "1422/02/01", "end": "1422/12/01", "total": 300, "deduct": 120, "net": 180 },
+        { "start": "1422/08/11", "end": "1423/03/11", "total": 210, "deduct": 150, "net": 60 },
+        { "start": "1422/08/11", "end": "1423/05/11", "total": 270, "deduct": 150, "net": 120 },
+        { "start": "1422/09/02", "end": "1423/06/02", "total": 270, "deduct": 150, "net": 120 },
+        { "start": "1423/03/09", "end": "1423/12/09", "total": 270, "deduct": 120, "net": 150 },
+        { "start": "1424/03/02", "end": "1424/12/02", "total": 270, "deduct": 120, "net": 150 },
+        { "start": "1424/07/16", "end": "1425/04/15", "total": 269, "deduct": 150, "net": 119 },
+        { "start": "1424/07/16", "end": "1425/04/16", "total": 270, "deduct": 150, "net": 120 },
+        { "start": "1425/06/01", "end": "1426/04/06", "total": 305, "deduct": 150, "net": 155 },
+        { "start": "1426/05/11", "end": "1427/04/26", "total": 345, "deduct": 150, "net": 195 },
+        { "start": "1427/07/04", "end": "1428/04/10", "total": 276, "deduct": 150, "net": 126 },
+        { "start": "1428/07/01", "end": "1429/04/17", "total": 286, "deduct": 120, "net": 166 },
+        { "start": "1429/03/03", "end": "1430/05/29", "total": 327, "deduct": 210, "net": 117 },
+        { "start": "1429/07/20", "end": "1430/05/29", "total": 309, "deduct": 120, "net": 189 },
+        { "start": "1430/07/04", "end": "1431/05/14", "total": 310, "deduct": 120, "net": 190 },
+        { "start": "1430/07/11", "end": "1431/08/02", "total": 381, "deduct": 120, "net": 261 },
+        { "start": "1431/07/07", "end": "1432/04/25", "total": 288, "deduct": 120, "net": 168 },
+        { "start": "1431/08/05", "end": "1432/07/27", "total": 352, "deduct": 120, "net": 232 },
+        { "start": "1431/12/28", "end": "1432/11/19", "total": 321, "deduct": 120, "net": 201 },
+        { "start": "1432/02/01", "end": "1433/02/01", "total": 360, "deduct": 120, "net": 240 },
+        { "start": "1432/04/01", "end": "1433/04/07", "total": 366, "deduct": 120, "net": 246 },
+        { "start": "1432/06/11", "end": "1433/04/10", "total": 299, "deduct": 120, "net": 179 },
+        { "start": "1432/08/01", "end": "1433/08/01", "total": 360, "deduct": 120, "net": 240 },
+        { "start": "1433/06/21", "end": "1434/04/19", "total": 298, "deduct": 120, "net": 178 },
+        { "start": "1434/06/24", "end": "1435/05/18", "total": 324, "deduct": 120, "net": 204 },
+        { "start": "1435/06/06", "end": "1436/02/05", "total": 239, "deduct": 120, "net": 119 },
+        { "start": "1435/10/28", "end": "1436/08/03", "total": 275, "deduct": 120, "net": 155 },
+        { "start": "1436/06/30", "end": "1437/07/06", "total": 366, "deduct": 120, "net": 246 },
+        { "start": "1437/01/18", "end": "1438/08/15", "total": 267, "deduct": 120, "net": 147 },
+        { "start": "1438/07/05", "end": "1439/06/13", "total": 338, "deduct": 120, "net": 218 },
+        { "start": "1438/10/11", "end": "1439/08/16", "total": 305, "deduct": 120, "net": 185 },
+        { "start": "1438/10/15", "end": "1439/06/13", "total": 238, "deduct": 120, "net": 118 },
+        { "start": "1438/10/15", "end": "1439/06/15", "total": 240, "deduct": 120, "net": 120 },
+        { "start": "1439/08/13", "end": "1440/03/13", "total": 210, "deduct": 120, "net": 90 },
+        { "start": "1439/10/11", "end": "1440/07/17", "total": 276, "deduct": 120, "net": 156 },
+        { "start": "1440/10/20", "end": "1441/07/17", "total": 267, "deduct": 120, "net": 147 }
+    ];
+
+    const HIJRI_MONTHS = [
+        '1 - محرم', '2 - صفر', '3 - ربيع الأول', '4 - ربيع الآخر',
+        '5 - جمادى الأولى', '6 - جمادى الآخرة', '7 - رجب', '8 - شعبان',
+        '9 - رمضان', '10 - شوال', '11 - ذو القعدة', '12 - ذو الحجة'
+    ];
+
+    const COMPATIBLE_COURSES = [
+        'دوريات أمن الطرق التأهيلية',
+        'دوريات أمن شامل',
+        'دوريات أمن تأسيسية',
+        'دورة أعمال المرور التأهيلية',
+        'الأسلحة والرماية التأسيسية',
+        'الرماية على الرشاش أم بي 5',
+        'الرماية على الرشاش فكتور',
+        'الرماية التخصصية على الرشاش الكلاشنكوف',
+        'الرماية على البندقية ج 3',
+        'الرماية المسدس',
+        'الرماية التخصصية والرماية المكثفة',
+        'صيانة الأسلحة خفيفة',
+        'صيانة الأسلحة',
+        'القناص الخاص',
+        'مهارات القناصة',
+        'الاستيقاف العادي والخطر',
+        'الاستيقاف والقبض والتفتيش',
+        'المطاردة والقبض على الجناة',
+        'المطاردة والاقتحام',
+        'المحافظة على مسرح الحادث',
+        'مبادئ الإسعافات الأولية لبرنامج الأمير نايف',
+        'الإجراءات الجزائية',
+        'الضبط الجنائي',
+        'الضبط الأمني أفراد',
+        'المبادئ القانونية لعمل رجل الأمن',
+        'الأنظمة والإجراءات القانونية',
+        'القواعد القانونية لعمل رجل الأمن العام أفراد',
+        'برامج التوعية بمهارات السياقة الوقائية',
+        'تطوير مهارات التعامل والاتصال لدى رجل الأمن',
+        'مهارات الاتصال الفعال',
+        'أخلاقيات رجل الأمن',
+        'سلوكيات الوظيفة العامة',
+        'أمن وحماية الشخصيات',
+        'أمن وحماية مواقع',
+        'أمن وحراسة المنشآت الدبلوماسية',
+        'دوريات أمن وحراسة المنشآت الدبلوماسية',
+        'اللغة الإنجليزية',
+        'نظام المعلومات الجغرافية',
+        'نظام المطلوبين',
+        'برنامج نظام البصمة (الحقائب المتنقلة)',
+        'برنامج أنظمة الدوريات الأمنية',
+        'مراقبة وتحري',
+        'المخالفات والتحريات',
+        'مكافحة جريمة سرقة السيارات',
+        'مكافحة غسيل الأموال',
+        'مكافحة الإرهاب',
+        'تخليص الرهائن',
+        'إنقاذ الرهائن',
+        'ضد هجوم مسلح على منشأة',
+        'العمليات الخاصة',
+        'العمليات الخاصة والمشتركة',
+        'العمليات الخاصة - قسم الاقتحام',
+        'قوة المهمات والواجبات الخاصة',
+        'قوة أمن الحرم 18 أسبوع',
+        'قوة التدخل السريع الخاصة',
+        'الصاعقة',
+        'المظلات',
+        'الخيالة',
+        'لغة الإشارة',
+        'الكاراتيه',
+        'الجودو التأسيسية',
+        'الاشتباك والدفاع عن النفس',
+        'الاشتباك والسيطرة',
+        'إعداد مدربي الاشتباك والدفاع عن النفس',
+        'اللياقة البدنية - التربية البدنية',
+        'تأسيسية لياقة البدنية',
+        'سيطرة أفراد',
+        'سيطرة أفراد والإدارة الفعال',
+        'مهارات المواجهة الأمنية',
+        'التنبؤ بالموقف الأمني - أفراد',
+        'مهارات التعامل مع الحشود البشرية',
+        'المهارات الميدانية والتهيئة لأعمال موسم العمرة بشهر رمضان المبارك',
+        'برنامج التهيئة لأعمال الحج',
+        'المهارات الميدانية وقيم أعمال الحج',
+        'تنمية المهارات الميدانية',
+        'غرف العمليات',
+        'الدورات الانتعاشية',
+        'الدورات الحتمية',
+        'التدريب في مواقع العمل على مهام دوريات الأمن - دارب',
+        'دوريات الشرطة التأهيلية',
+        'محتجزي حوادث السير داخل السيارة',
+        'العربات',
+        'الأمن الشامل'
+    ];
+
+    function defaultState() {
+        return {
+            emp: { name: '', rank: '', id: '', unit: '' },
+            basic: {
+                selectedIndex: '',
+                totalDays: 0,
+                deductDays: 0,
+                netDays: 0,
+                includeSurplus: true
+            },
+            courses: []
+        };
+    }
+
+    let state = defaultState();
+    let customBasicCourses = [];
+    let courseMode = 'duration';
+    let manualOverride = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCustomBasicCourses();
+        populateHijriSelects();
+        populateDatalist();
+        populateBasicPresets();
+        loadState();
+        syncUIFromState();
+        renderCourses();
+        recalculate();
+    });
+
+    function populateHijriSelects() {
+        document.querySelectorAll('.hijri-month-select').forEach(sel => {
+            sel.innerHTML = HIJRI_MONTHS.map((text, idx) => `<option value="${idx + 1}">${text}</option>`).join('');
+        });
+    }
+
+    function populateDatalist() {
+        const dl = document.getElementById('compatible-courses-list');
+        dl.innerHTML = COMPATIBLE_COURSES.map(name => `<option value="${escapeHtml(name)}"></option>`).join('');
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                state = {
+                    ...defaultState(),
+                    ...parsed,
+                    emp: { ...defaultState().emp, ...(parsed.emp || {}) },
+                    basic: { ...defaultState().basic, ...(parsed.basic || {}) },
+                    courses: Array.isArray(parsed.courses) ? parsed.courses : []
+                };
+            }
+        } catch (e) {}
+    }
+
+    function syncUIFromState() {
+        const elName = document.getElementById('emp-name');
+        const elRank = document.getElementById('emp-rank');
+        const elId = document.getElementById('emp-id');
+        const elUnit = document.getElementById('emp-unit');
+        if (elName) elName.value = state.emp.name || '';
+        if (elRank) elRank.value = state.emp.rank || '';
+        if (elId) elId.value = state.emp.id || '';
+        if (elUnit) elUnit.value = state.emp.unit || '';
+        updatePrintEmp();
+
+        const sel = document.getElementById('basic-course-select');
+        if (sel) {
+            sel.value = (state.basic.selectedIndex !== undefined && state.basic.selectedIndex !== null)
+                ? String(state.basic.selectedIndex)
+                : '';
+        }
+        const inc = document.getElementById('include-surplus');
+        if (inc) inc.checked = state.basic.includeSurplus !== false;
+    }
+
+    /* Employee Info (Print Summary) */
+    function updatePrintEmp() {
+        const pName = document.getElementById('p-name');
+        const pRank = document.getElementById('p-rank');
+        const pId = document.getElementById('p-id');
+        const pUnit = document.getElementById('p-unit');
+        if (pName) pName.textContent = state.emp.name || '—';
+        if (pRank) pRank.textContent = state.emp.rank || '—';
+        if (pId) pId.textContent = state.emp.id || '—';
+        if (pUnit) pUnit.textContent = state.emp.unit || '—';
+    }
+
+    /* Math & Text Helpers */
+    function toDays(val, unit) {
+        const num = parseFloat(val) || 0;
+        if (unit === 'weeks') return Math.round(num * 7);
+        if (unit === 'months') return Math.round(num * 30);
+        return Math.round(num);
+    }
+
+    function unitLabel(unit) {
+        if (unit === 'weeks') return 'أسبوع';
+        if (unit === 'months') return 'شهر';
+        return 'يوم';
+    }
+
+    function normalizeArabic(str) {
+        return (str || '')
+            .toLowerCase()
+            .replace(/[\u064B-\u065F]/g, '')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه')
+            .replace(/ى/g, 'ي')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function isCourseCompatible(name) {
+        const target = normalizeArabic(name);
+        if (!target) return false;
+        return COMPATIBLE_COURSES.some(c => {
+            const norm = normalizeArabic(c);
+            return norm === target || norm.includes(target) || (target.length >= 5 && target.includes(norm));
+        });
+    }
+
+    /* Hijri Date Difference Helper */
+    function hijriToJD(y, m, d) {
+        return Math.floor((11 * y + 3) / 30) + 354 * y + 30 * m - Math.floor((m - 1) / 2) + d + 1948440 - 385;
+    }
+
+    function calcHijriDiff(sy, sm, sd, ey, em, ed, method) {
+        if (!sy || !sm || !sd || !ey || !em || !ed) {
+            return { valid: false, days: 0, error: '' };
+        }
+        if (sd < 1 || sd > 30 || ed < 1 || ed > 30 || sm < 1 || sm > 12 || em < 1 || em > 12) {
+            return { valid: false, days: 0, error: 'تأكد من صحة اليوم (1–30) والشهر (1–12).' };
+        }
+        if (method === '30day') {
+            const startAbs = sy * 360 + (sm - 1) * 30 + sd;
+            const endAbs = ey * 360 + (em - 1) * 30 + ed;
+            if (endAbs < startAbs) {
+                return { valid: false, days: 0, error: 'تاريخ النهاية يجب أن يكون بعد أو مساوياً لتاريخ البداية.' };
+            }
+            return { valid: true, days: (endAbs - startAbs) + 1, error: '' };
+        } else {
+            const sJD = hijriToJD(sy, sm, sd);
+            const eJD = hijriToJD(ey, em, ed);
+            if (eJD < sJD) {
+                return { valid: false, days: 0, error: 'تاريخ النهاية يجب أن يكون بعد أو مساوياً لتاريخ البداية.' };
+            }
+            return { valid: true, days: (eJD - sJD) + 1, error: '' };
+        }
+    }
+
+    function formatHijri(y, m, d) {
+        return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}هـ`;
+    }
+
+    function loadCustomBasicCourses() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_BASIC_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                customBasicCourses = parsed;
+            }
+        } catch (e) {}
+    }
+
+    function saveCustomBasicCourses() {
+        try {
+            localStorage.setItem(CUSTOM_BASIC_KEY, JSON.stringify(customBasicCourses));
+        } catch (e) {}
+    }
+
+    function getAllBasicPresets() {
+        return [...BASIC_COURSE_PRESETS, ...customBasicCourses];
+    }
+
+    function populateBasicPresets() {
+        const sel = document.getElementById('basic-course-select');
+        if (!sel) return;
+        const allPresets = getAllBasicPresets();
+        sel.innerHTML = '<option value="">-- اختر تاريخ بداية ونهاية الدورة --</option>' +
+            allPresets.map((item, idx) => {
+                const tag = item.isCustom ? ' [مضافة يدوياً]' : '';
+                return `<option value="${idx}">من ${escapeHtml(item.start)} إلى ${escapeHtml(item.end)}${tag}  |  الإجمالي: ${item.total} يوم  |  الصافي: ${item.net} يوم</option>`;
+            }).join('');
+    }
+
+    function toggleCustomBasicPanel(forceShow) {
+        const panel = document.getElementById('custom-basic-panel');
+        const show = typeof forceShow === 'boolean' ? forceShow : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !show);
+        if (show) {
+            updateCustomBasicPreview();
+            document.getElementById('cb-start').focus();
+        }
+    }
+
+    function updateCustomBasicPreview() {
+        const total = Math.max(0, parseInt(document.getElementById('cb-total').value, 10) || 0);
+        const deduct = Math.max(0, parseInt(document.getElementById('cb-deduct').value, 10) || 0);
+        const net = Math.max(0, total - deduct);
+        const badge = document.getElementById('cb-net-val');
+        if (badge) badge.textContent = `${net} يوم`;
+    }
+
+    function saveCustomBasicCourse() {
+        const start = document.getElementById('cb-start').value.trim();
+        const end = document.getElementById('cb-end').value.trim();
+        const total = parseInt(document.getElementById('cb-total').value, 10);
+        const deductRaw = document.getElementById('cb-deduct').value;
+        const deduct = deductRaw === '' ? 120 : parseInt(deductRaw, 10);
+
+        if (!start || !end) {
+            showToast('يرجى إدخال تاريخ بداية ونهاية الدورة');
+            return;
+        }
+        if (isNaN(total) || total <= 0) {
+            showToast('يرجى إدخال إجمالي مدة الدورة بالأيام (أكبر من صفر)');
+            document.getElementById('cb-total').focus();
+            return;
+        }
+        if (isNaN(deduct) || deduct < 0) {
+            showToast('يرجى إدخال قيمة صحيحة للمدة المخصومة');
+            document.getElementById('cb-deduct').focus();
+            return;
+        }
+
+        const net = Math.max(0, total - deduct);
+        const newCourse = { start, end, total, deduct, net, isCustom: true };
+        customBasicCourses.push(newCourse);
+        saveCustomBasicCourses();
+
+        populateBasicPresets();
+        const newIdx = getAllBasicPresets().length - 1;
+        const sel = document.getElementById('basic-course-select');
+        sel.value = String(newIdx);
+        onBasicPresetChange();
+
+        // إعادة تعيين حقول النموذج وإغلاقه
+        document.getElementById('cb-start').value = '';
+        document.getElementById('cb-end').value = '';
+        document.getElementById('cb-total').value = '';
+        document.getElementById('cb-deduct').value = '120';
+        updateCustomBasicPreview();
+        toggleCustomBasicPanel(false);
+
+        showToast('تمت إضافة الدورة الجديدة بنجاح وحفظها في القائمة');
+    }
+
+    function onBasicPresetChange() {
+        const sel = document.getElementById('basic-course-select');
+        const val = sel.value;
+        if (val === '') {
+            state.basic.selectedIndex = '';
+            state.basic.totalDays = 0;
+            state.basic.deductDays = 0;
+            state.basic.netDays = 0;
+        } else {
+            const idx = parseInt(val, 10);
+            const item = getAllBasicPresets()[idx];
+            if (item) {
+                state.basic.selectedIndex = idx;
+                state.basic.totalDays = item.total;
+                state.basic.deductDays = item.deduct;
+                state.basic.netDays = item.net;
+            }
+        }
+        recalculate();
+        saveState();
+    }
+
+    function onBasicChange() {
+        state.basic.includeSurplus = document.getElementById('include-surplus').checked;
+        recalculate();
+        saveState();
+    }
+
+    function setCourseMode(mode) {
+        courseMode = mode;
+        const isHijri = mode === 'hijri';
+        document.getElementById('course-tab-duration').classList.toggle('active', !isHijri);
+        document.getElementById('course-tab-hijri').classList.toggle('active', isHijri);
+        document.getElementById('course-hijri-panel').classList.toggle('hidden', !isHijri);
+    }
+
+    function onCourseNameInput() {
+        const name = document.getElementById('course-name').value.trim();
+        const box = document.getElementById('course-match-info');
+        manualOverride = null;
+        if (!name) {
+            box.classList.add('hidden');
+            return;
+        }
+        const matched = isCourseCompatible(name);
+        box.classList.remove('hidden');
+        renderMatchInfo(matched);
+    }
+
+    function toggleManualCompat() {
+        const name = document.getElementById('course-name').value.trim();
+        const current = manualOverride !== null ? manualOverride : isCourseCompatible(name);
+        manualOverride = !current;
+        renderMatchInfo(manualOverride);
+    }
+
+    function renderMatchInfo(isCompat) {
+        const box = document.getElementById('course-match-info');
+        const badge = isCompat
+            ? `<span class="badge badge-success">✓ متجانسة مع علاوة فني دوريات</span>`
+            : `<span class="badge badge-danger">✕ غير مدرجة ضمن القائمة المتجانسة</span>`;
+        box.innerHTML = `${badge}<button type="button" class="tab-btn" style="padding:2px 8px; border:1px solid #cbd5cf; background:#fff;" onclick="toggleManualCompat()">تبديل الحالة يدوياً</button>`;
+    }
+
+    function onCourseHijriChange() {
+        const method = document.getElementById('course-hijri-method').value;
+        const sd = parseInt(document.getElementById('c-sd').value, 10);
+        const sm = parseInt(document.getElementById('c-sm').value, 10);
+        const sy = parseInt(document.getElementById('c-sy').value, 10);
+        const ed = parseInt(document.getElementById('c-ed').value, 10);
+        const em = parseInt(document.getElementById('c-em').value, 10);
+        const ey = parseInt(document.getElementById('c-ey').value, 10);
+
+        const preview = document.getElementById('course-hijri-preview');
+        const res = calcHijriDiff(sy, sm, sd, ey, em, ed, method);
+
+        if (res.valid) {
+            document.getElementById('course-dur-val').value = res.days;
+            document.getElementById('course-dur-unit').value = 'days';
+            preview.classList.remove('error');
+            preview.innerHTML = `<span>تم حساب المدة: ${formatHijri(sy, sm, sd)} ← ${formatHijri(ey, em, ed)}</span><span class="badge badge-success">${res.days} يوماً</span>`;
+        } else if (res.error) {
+            preview.classList.add('error');
+            preview.textContent = res.error;
+        } else {
+            preview.classList.remove('error');
+            preview.textContent = 'أدخل تاريخي البداية والنهاية ليتم حساب عدد الأيام وتعبئتها تلقائياً';
+        }
+    }
+
+    function addCourse() {
+        const nameEl = document.getElementById('course-name');
+        const durEl = document.getElementById('course-dur-val');
+        const unitEl = document.getElementById('course-dur-unit');
+
+        const name = nameEl.value.trim();
+        const durVal = parseFloat(durEl.value);
+        const durUnit = unitEl.value;
+
+        if (!name) {
+            showToast('يرجى كتابة أو اختيار مسمى الدورة أولاً');
+            nameEl.focus();
+            return;
+        }
+        if (!durVal || durVal <= 0) {
+            showToast('يرجى إدخال مدة الدورة أو تاريخي البداية والنهاية');
+            durEl.focus();
+            return;
+        }
+
+        const days = toDays(durVal, durUnit);
+        const isCompat = manualOverride !== null ? manualOverride : isCourseCompatible(name);
+
+        let hijriRange = '';
+        if (courseMode === 'hijri') {
+            const sd = parseInt(document.getElementById('c-sd').value, 10);
+            const sm = parseInt(document.getElementById('c-sm').value, 10);
+            const sy = parseInt(document.getElementById('c-sy').value, 10);
+            const ed = parseInt(document.getElementById('c-ed').value, 10);
+            const em = parseInt(document.getElementById('c-em').value, 10);
+            const ey = parseInt(document.getElementById('c-ey').value, 10);
+            if (sd && sm && sy && ed && em && ey) {
+                hijriRange = `${formatHijri(sy, sm, sd)} ← ${formatHijri(ey, em, ed)}`;
+            }
+        }
+
+        state.courses.push({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            name,
+            durVal,
+            durUnit,
+            days,
+            isCompatible: isCompat,
+            hijriRange
+        });
+
+        nameEl.value = '';
+        durEl.value = '';
+        document.getElementById('course-match-info').classList.add('hidden');
+        ['c-sd', 'c-sy', 'c-ed', 'c-ey'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('course-hijri-preview').textContent = 'أدخل تاريخي البداية والنهاية ليتم حساب عدد الأيام وتعبئتها تلقائياً';
+        manualOverride = null;
+
+        renderCourses();
+        recalculate();
+        saveState();
+        showToast(isCompat ? 'تمت إضافة الدورة (متجانسة)' : 'تمت إضافة الدورة (غير متجانسة - مستبعدة من المجموع)');
+    }
+
+    function toggleCourseCompat(id) {
+        const course = state.courses.find(c => c.id === id);
+        if (!course) return;
+        course.isCompatible = !course.isCompatible;
+        renderCourses();
+        recalculate();
+        saveState();
+    }
+
+    function removeCourse(id) {
+        state.courses = state.courses.filter(c => c.id !== id);
+        renderCourses();
+        recalculate();
+        saveState();
+    }
+
+    function renderCourses() {
+        const tbody = document.getElementById('courses-tbody');
+        const badge = document.getElementById('courses-count-badge');
+        const compatCount = state.courses.filter(c => c.isCompatible).length;
+        badge.textContent = `${state.courses.length} دورات (${compatCount} متجانسة)`;
+
+        if (state.courses.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">لم تتم إضافة أي دورات تخصصية بعد.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = state.courses.map((c, idx) => {
+            const hijriLine = c.hijriRange ? `<div class="hijri-sub">${escapeHtml(c.hijriRange)}</div>` : '';
+            const statusBtn = c.isCompatible
+                ? `<button type="button" class="badge badge-success" style="border:none; cursor:pointer;" title="اضغط للتبديل" onclick="toggleCourseCompat(${c.id})">✓ متجانسة</button>`
+                : `<button type="button" class="badge badge-danger" style="border:none; cursor:pointer;" title="اضغط للتبديل" onclick="toggleCourseCompat(${c.id})">✕ غير متجانسة</button>`;
+
+            return `
+                <tr class="${c.isCompatible ? '' : 'row-excluded'}">
+                    <td><strong>${idx + 1}</strong></td>
+                    <td><strong>${escapeHtml(c.name)}</strong></td>
+                    <td>${c.durVal} ${unitLabel(c.durUnit)}${hijriLine}</td>
+                    <td style="text-align:center;"><strong>${c.isCompatible ? c.days : 0}</strong> يوم</td>
+                    <td style="text-align:center;">${statusBtn}</td>
+                    <td class="no-print" style="text-align:center;">
+                        <button type="button" class="btn btn-danger-ghost" onclick="removeCourse(${c.id})">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function recalculate() {
+        const basicTotalDays = parseInt(state.basic.totalDays, 10) || 0;
+        const totalDeduct = parseInt(state.basic.deductDays, 10) || 0;
+        const rawSurplus = parseInt(state.basic.netDays, 10) || 0;
+        const countedSurplus = state.basic.includeSurplus ? rawSurplus : 0;
+
+        document.getElementById('stat-basic-total').innerHTML = `${basicTotalDays} <small>يوم</small>`;
+        document.getElementById('stat-basic-deduct').innerHTML = `${totalDeduct} <small>يوم</small>`;
+        document.getElementById('stat-basic-surplus').innerHTML = `${rawSurplus} <small>يوم</small>`;
+
+        const coursesDays = state.courses
+            .filter(c => c.isCompatible)
+            .reduce((sum, c) => sum + (parseInt(c.days, 10) || 0), 0);
+
+        const totalDays = countedSurplus + coursesDays;
+
+        document.getElementById('res-basic-surplus').textContent = countedSurplus;
+        document.getElementById('res-courses-days').textContent = coursesDays;
+        document.getElementById('res-total-days').textContent = totalDays;
+
+        const monthsApprox = (totalDays / 30).toFixed(1);
+        const weeksApprox = (totalDays / 7).toFixed(1);
+        document.getElementById('res-equivalent').textContent = `${monthsApprox} شهر تقريباً • ${weeksApprox} أسبوع`;
+
+        let tier = 0;
+        let tierName = 'لم يبلغ الحد الأدنى';
+        let tierSub = 'الحد الأدنى للفئة الرابعة هو 60 يوماً';
+        let pct = 0;
+        let note = '';
+
+        if (totalDays < 60) {
+            pct = Math.min(100, Math.round((totalDays / 60) * 100));
+            note = `متبقي ${60 - totalDays} يوماً لبلوغ الفئة الرابعة (4).`;
+        } else if (totalDays <= 180) {
+            tier = 4;
+            tierName = 'الفئة الرابعة (4)';
+            tierSub = 'ضمن الشريحة المعتمدة: 60 إلى 180 يوماً';
+            pct = Math.round(((totalDays - 60) / (181 - 60)) * 100);
+            note = `متبقي ${181 - totalDays} يوماً لبلوغ الفئة الخامسة (5).`;
+        } else if (totalDays <= 359) {
+            tier = 5;
+            tierName = 'الفئة الخامسة (5)';
+            tierSub = 'ضمن الشريحة المعتمدة: 181 إلى 359 يوماً';
+            pct = Math.round(((totalDays - 181) / (360 - 181)) * 100);
+            note = `متبقي ${360 - totalDays} يوماً لبلوغ الفئة السادسة (6).`;
+        } else if (totalDays === 360) {
+            tier = 6;
+            tierName = 'الفئة السادسة (6)';
+            tierSub = 'مطابقة تماماً لشريحة 360 يوماً (سنة كاملة)';
+            pct = 100;
+            note = 'متبقي يوم واحد فقط لبلوغ الفئة السابعة (7).';
+        } else if (totalDays <= 540) {
+            tier = 7;
+            tierName = 'الفئة السابعة (7)';
+            tierSub = 'ضمن الشريحة المعتمدة: 361 إلى 540 يوماً';
+            pct = Math.round(((totalDays - 361) / (540 - 361)) * 100);
+            note = totalDays < 540
+                ? `متبقي ${540 - totalDays} يوماً لاستكمال الحد الأقصى للفئة السابعة (540 يوماً).`
+                : 'تم استكمال الحد الأقصى للفئة السابعة بالأيام (540 يوماً).';
+        } else {
+            tier = 7;
+            tierName = 'الفئة السابعة (7) كحد أقصى بالأيام';
+            tierSub = 'تجاوز 540 يوماً — الفئات (8-10) بالترفيع فقط';
+            pct = 100;
+            note = 'الفئات (8، 9، 10) تتطلب مضي سنتين في الفئة + اجتياز الاختبار الفني.';
+        }
+
+        document.getElementById('res-tier-name').textContent = tierName;
+        document.getElementById('res-tier-sub').textContent = tierSub;
+        document.getElementById('res-progress-pct').textContent = `${pct}%`;
+        document.getElementById('res-progress-fill').style.width = `${pct}%`;
+        document.getElementById('res-progress-note').textContent = note;
+
+        document.querySelectorAll('#ref-table-body tr[data-tier]').forEach(tr => {
+            tr.classList.toggle('row-active-tier', parseInt(tr.dataset.tier, 10) === tier);
+        });
+    }
+
+    function resetAllData() {
+        state = defaultState();
+        manualOverride = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        syncUIFromState();
+        renderCourses();
+        recalculate();
+        showToast('تم مسح جميع البيانات وإعادة التعيين');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+</script>
+</body>
+</html>
